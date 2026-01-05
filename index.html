@@ -1,0 +1,92 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>SmallTalk</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50">
+  <div id="root" class="min-h-screen flex items-center justify-center p-4"></div>
+
+  <script type="module">
+    import React from 'https://esm.sh/react@18';
+    import ReactDOM from 'https://esm.sh/react-dom@18/client';
+
+    // Simple SmallTalk placeholder app.
+    // Replace the entire code below with your built artifact code when ready.
+    const { useState, useRef, useEffect } = React;
+
+    function Message({ from, text }) {
+      const isUser = from === 'you';
+      return (
+        React.createElement('div', {
+          className: (isUser ? 'self-end bg-blue-600 text-white' : 'self-start bg-white text-slate-800') +
+                     ' max-w-[80%] p-3 rounded-md shadow-sm my-1'
+        },
+          React.createElement('div', { className: 'text-xs opacity-75 mb-1' }, isUser ? 'You' : (from || 'Bot')),
+          React.createElement('div', null, text)
+        )
+      );
+    }
+
+    function App() {
+      const [messages, setMessages] = useState([
+        { from: 'bot', text: 'Welcome to SmallTalk — a minimal demo. Type a message below.' }
+      ]);
+      const [input, setInput] = useState('');
+      const listRef = useRef(null);
+
+      useEffect(() => {
+        if (listRef.current) listRef.current.scrollTop = listRef.current.scrollHeight;
+      }, [messages]);
+
+      function send() {
+        if (!input.trim()) return;
+        const userMsg = { from: 'you', text: input.trim() };
+        setMessages(m => [...m, userMsg]);
+        setInput('');
+        // Fake bot response
+        setTimeout(() => {
+          setMessages(m => [...m, { from: 'bot', text: `Echo: ${userMsg.text}` }]);
+        }, 600);
+      }
+
+      function onKey(e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          send();
+        }
+      }
+
+      return React.createElement('div', { className: 'w-full max-w-2xl bg-gradient-to-br from-white to-slate-100 rounded-xl shadow-lg p-4 flex flex-col h-[80vh]' },
+        React.createElement('header', { className: 'mb-3' },
+          React.createElement('h1', { className: 'text-2xl font-semibold' }, 'SmallTalk'),
+          React.createElement('p', { className: 'text-sm text-slate-500' }, 'A minimal in-browser chat demo')
+        ),
+        React.createElement('div', { ref: listRef, className: 'flex-1 overflow-auto p-2 flex flex-col mb-3' },
+          messages.map((m, i) => React.createElement(Message, { key: i, from: m.from, text: m.text }))
+        ),
+        React.createElement('div', { className: 'flex gap-2' },
+          React.createElement('textarea', {
+            value: input,
+            onChange: e => setInput(e.target.value),
+            onKeyDown: onKey,
+            placeholder: 'Type a message and press Enter',
+            className: 'flex-1 p-2 rounded-md border resize-none h-12',
+          }),
+          React.createElement('button', {
+            onClick: send,
+            className: 'px-4 py-2 rounded-md bg-blue-600 text-white'
+          }, 'Send')
+        )
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(React.createElement(App));
+
+    // End of placeholder app.
+  </script>
+</body>
+</html>
