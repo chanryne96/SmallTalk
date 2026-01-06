@@ -3,90 +3,288 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>SmallTalk</title>
+  <title>SmallTalk Preview</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-slate-50">
-  <div id="root" class="min-h-screen flex items-center justify-center p-4"></div>
+  <div id="root" class="min-h-screen p-6"></div>
 
-  <script type="module">
-    import React from 'https://esm.sh/react@18';
-    import ReactDOM from 'https://esm.sh/react-dom@18/client';
+  <!-- React UMD and Babel for in-browser JSX compilation -->
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 
-    // Simple SmallTalk placeholder app.
-    // Replace the entire code below with your built artifact code when ready.
-    const { useState, useRef, useEffect } = React;
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
 
-    function Message({ from, text }) {
-      const isUser = from === 'you';
+    // Sample data (trimmed from your file)
+    const sampleEvents = [
+      { id:1, type:'dinner', title:'Italian Dinner in Downtown', host:'Sarah M.', hostPhoto:'👩', date:'2026-01-08', time:'7:00 PM', location:'Downtown Dallas', spots:3, total:4, price:'$$', cuisine:'Italian', rating:4.8, image:'🍝', color:'from-orange-400 to-red-500' },
+      { id:2, type:'happy-hour', title:'Happy Hour Networking', host:'Mike R.', hostPhoto:'👨', date:'2026-01-06', time:'5:30 PM', location:'Uptown Dallas', spots:5, total:8, price:'$', cuisine:'Bar & Drinks', rating:4.6, image:'🍺', color:'from-amber-400 to-orange-500' },
+      { id:3, type:'coffee', title:'Morning Coffee & Chat', host:'Emma L.', hostPhoto:'👱‍♀️', date:'2026-01-07', time:'9:00 AM', location:'Deep Ellum', spots:2, total:3, price:'$', cuisine:'Coffee', rating:4.9, image:'☕', color:'from-yellow-400 to-amber-500' }
+    ];
+
+    const groupChats = [
+      { id:1, name:'Dallas Foodies', topic:'food', members:247, online:42, location:'Dallas, TX', description:'Share restaurant recommendations', lastMessage:'Anyone tried the new BBQ spot?', lastMessageTime:'5m ago', icon:'🍽️', color:'from-orange-400 to-red-400' },
+      { id:2, name:'Happy Hour Crew', topic:'drinks', members:189, online:28, location:'Dallas, TX', description:'Best happy hour deals', lastMessage:'Tonight at The Rustic?', lastMessageTime:'12m ago', icon:'🍻', color:'from-amber-400 to-yellow-400' }
+    ];
+
+    const conversations = [
+      { id:1, user:{name:'Sarah M.', photo:'👩', online:true}, lastMessage:'That dinner spot was amazing!', lastMessageTime:'2m ago', unread:2, messages:[{id:1,sender:'Sarah M.',text:'Hey! Are you still up for dinner tonight?',time:'6:30 PM',isMine:false},{id:2,sender:'Me',text:'Absolutely!',time:'6:32 PM',isMine:true}] }
+    ];
+
+    function Icon({emoji, className}){
+      return <span className={className}>{emoji}</span>;
+    }
+
+    function EventCard({event}){
       return (
-        React.createElement('div', {
-          className: (isUser ? 'self-end bg-blue-600 text-white' : 'self-start bg-white text-slate-800') +
-                     ' max-w-[80%] p-3 rounded-md shadow-sm my-1'
-        },
-          React.createElement('div', { className: 'text-xs opacity-75 mb-1' }, isUser ? 'You' : (from || 'Bot')),
-          React.createElement('div', null, text)
-        )
+        <div className="group relative overflow-hidden rounded-3xl shadow-lg transition-all duration-300 hover:-translate-y-1">
+          <div className={`absolute inset-0 bg-gradient-to-br ${event.color} opacity-90`}></div>
+          <div className="relative p-6 text-white">
+            <div className="flex items-start justify-between mb-4">
+              <div className="text-6xl mb-2">{event.image}</div>
+              <div className="flex items-center gap-1 bg-white/20 px-3 py-1 rounded-full">
+                <span className="font-semibold text-sm">{event.rating}</span>
+              </div>
+            </div>
+
+            <h3 className="font-bold text-xl mb-2">{event.title}</h3>
+
+            <div className="flex items-center gap-2 mb-4">
+              <div className="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center text-lg">{event.hostPhoto}</div>
+              <span className="text-sm font-medium">by {event.host}</span>
+            </div>
+
+            <div className="space-y-2 mb-4 text-sm">
+              <div className="flex items-center gap-2"><Icon emoji={'📅'} className="w-4 h-4" /><span>{event.date}</span><Icon emoji={'⏰'} className="ml-2"/><span>{event.time}</span></div>
+              <div className="flex items-center gap-2"><Icon emoji={'📍'} className="w-4 h-4"/><span>{event.location}</span></div>
+              <div className="flex items-center justify-between"><div className="flex items-center gap-2"><Icon emoji={'👥'} className="w-4 h-4"/><span>{event.spots} spots left</span></div><span className="font-bold">{event.price}</span></div>
+            </div>
+
+            <button className="w-full bg-white text-gray-800 py-3 px-4 rounded-xl font-bold hover:bg-gray-100 transition-colors">Join Event</button>
+          </div>
+        </div>
       );
     }
 
-    function App() {
-      const [messages, setMessages] = useState([
-        { from: 'bot', text: 'Welcome to SmallTalk — a minimal demo. Type a message below.' }
-      ]);
-      const [input, setInput] = useState('');
-      const listRef = useRef(null);
+    function ChatCard({chat}){
+      return (
+        <div className="group relative overflow-hidden rounded-3xl bg-white shadow-lg transition-all duration-300 hover:-translate-y-1">
+          <div className={`absolute top-0 left-0 right-0 h-24 bg-gradient-to-br ${chat.color}`}></div>
+          <div className="relative p-6">
+            <div className="flex items-start gap-4 mb-4">
+              <div className={`w-16 h-16 bg-gradient-to-br ${chat.color} rounded-2xl flex items-center justify-center text-3xl shadow-lg`}>{chat.icon}</div>
+              <div className="flex-1 mt-1">
+                <h3 className="font-bold text-lg text-gray-800">{chat.name}</h3>
+                <p className="text-sm text-gray-600">{chat.description}</p>
+                <div className="flex items-center gap-3 text-xs text-gray-500 mt-3">
+                  <div className="flex items-center gap-1"><span className="font-semibold">{chat.members}</span> members</div>
+                  <div className="flex items-center gap-1"><span className="text-green-600 font-semibold">{chat.online}</span> online</div>
+                </div>
+              </div>
+            </div>
 
-      useEffect(() => {
-        if (listRef.current) listRef.current.scrollTop = listRef.current.scrollHeight;
-      }, [messages]);
+            <div className="bg-gray-50 rounded-xl p-3 mb-4"><p className="text-sm text-gray-700 italic">"{chat.lastMessage}"</p><span className="text-xs text-gray-400 mt-1 block">{chat.lastMessageTime}</span></div>
 
-      function send() {
-        if (!input.trim()) return;
-        const userMsg = { from: 'you', text: input.trim() };
-        setMessages(m => [...m, userMsg]);
-        setInput('');
-        // Fake bot response
-        setTimeout(() => {
-          setMessages(m => [...m, { from: 'bot', text: `Echo: ${userMsg.text}` }]);
-        }, 600);
-      }
+            <button className={`w-full bg-gradient-to-r ${chat.color} text-white py-3 px-4 rounded-xl font-bold`}>Join Chat</button>
+          </div>
+        </div>
+      );
+    }
 
-      function onKey(e) {
-        if (e.key === 'Enter' && !e.shiftKey) {
-          e.preventDefault();
-          send();
+    function MessagesView({onBack}){
+      const [selectedConversation, setSelectedConversation] = useState(conversations[0]?.id || null);
+      const currentConv = conversations.find(c=>c.id===selectedConversation);
+      const [messageText, setMessageText] = useState('');
+
+      const handleSend = ()=>{
+        if(messageText.trim()){
+          alert('Pretend sending: ' + messageText);
+          setMessageText('');
         }
       }
 
-      return React.createElement('div', { className: 'w-full max-w-2xl bg-gradient-to-br from-white to-slate-100 rounded-xl shadow-lg p-4 flex flex-col h-[80vh]' },
-        React.createElement('header', { className: 'mb-3' },
-          React.createElement('h1', { className: 'text-2xl font-semibold' }, 'SmallTalk'),
-          React.createElement('p', { className: 'text-sm text-slate-500' }, 'A minimal in-browser chat demo')
-        ),
-        React.createElement('div', { ref: listRef, className: 'flex-1 overflow-auto p-2 flex flex-col mb-3' },
-          messages.map((m, i) => React.createElement(Message, { key: i, from: m.from, text: m.text }))
-        ),
-        React.createElement('div', { className: 'flex gap-2' },
-          React.createElement('textarea', {
-            value: input,
-            onChange: e => setInput(e.target.value),
-            onKeyDown: onKey,
-            placeholder: 'Type a message and press Enter',
-            className: 'flex-1 p-2 rounded-md border resize-none h-12',
-          }),
-          React.createElement('button', {
-            onClick: send,
-            className: 'px-4 py-2 rounded-md bg-blue-600 text-white'
-          }, 'Send')
-        )
+      return (
+        <div className="flex h-[60vh] bg-white rounded-3xl shadow-xl overflow-hidden">
+          <div className={`w-full md:w-96 border-r border-gray-100 p-4`}> 
+            <h2 className="text-xl font-bold mb-3">Messages</h2>
+            <div className="space-y-2 overflow-y-auto" style={{maxHeight: '46vh'}}>
+              {conversations.map(conv=> (
+                <button key={conv.id} onClick={()=>setSelectedConversation(conv.id)} className={`w-full p-3 flex items-start gap-3 hover:bg-gray-50 rounded-lg ${selectedConversation===conv.id ? 'bg-purple-50':''}`}>
+                  <div className="w-12 h-12 bg-purple-400 rounded-2xl flex items-center justify-center text-2xl">{conv.user.photo}</div>
+                  <div className="text-left flex-1">
+                    <div className="flex items-center justify-between"><span className="font-bold">{conv.user.name}</span><span className="text-xs text-gray-400">{conv.lastMessageTime}</span></div>
+                    <p className="text-sm text-gray-500 truncate">{conv.lastMessage}</p>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {currentConv ? (
+            <div className="flex-1 flex flex-col">
+              <div className="p-4 bg-purple-500 text-white flex items-center gap-3">
+                <button onClick={onBack} className="md:hidden p-1">←</button>
+                <div className="w-12 h-12 bg-white/20 rounded-2xl flex items-center justify-center text-2xl">{currentConv.user.photo}</div>
+                <div><div className="font-bold">{currentConv.user.name}</div><div className="text-xs opacity-90">{currentConv.user.online ? 'Online' : 'Offline'}</div></div>
+              </div>
+
+              <div className="flex-1 overflow-y-auto p-4 bg-gray-50 space-y-4">
+                {currentConv.messages.map(msg=> (
+                  <div key={msg.id} className={`flex ${msg.isMine ? 'justify-end':'justify-start'}`}>
+                    <div className={`max-w-xs ${msg.isMine ? 'text-right':''}`}>
+                      <div className={`rounded-2xl px-4 py-3 ${msg.isMine ? 'bg-purple-500 text-white':'bg-white text-gray-800'}`}><p className="text-sm">{msg.text}</p></div>
+                      <span className="text-xs text-gray-400 mt-1 block">{msg.time}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="p-4 bg-white border-t border-gray-100">
+                <div className="flex gap-3">
+                  <input type="text" value={messageText} onChange={e=>setMessageText(e.target.value)} onKeyDown={e=>e.key==='Enter'&&handleSend()} placeholder="Type a message..." className="flex-1 px-4 py-3 border-2 border-gray-200 rounded-2xl" />
+                  <button onClick={handleSend} className="px-4 py-3 bg-purple-500 text-white rounded-2xl">Send</button>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="hidden md:flex flex-1 items-center justify-center bg-gray-50"><div className="text-center text-gray-500">Select a conversation</div></div>
+          )}
+        </div>
+      );
+    }
+
+    function MapView(){
+      const [selectedVenue, setSelectedVenue] = useState(null);
+      const venues = [
+        {id:1,name:'Café Momentum',type:'cafe',location:'Downtown Dallas',address:'1510 Pacific Ave',coordinates:{x:35,y:45},icon:'☕',color:'from-yellow-400 to-orange-500',rating:4.8,checkedIn:[{name:'Emma L.',photo:'👱‍♀️',time:'10m ago'}]},
+        {id:2,name:'The Rustic',type:'bar',location:'Uptown Dallas',address:'3656 Howell St',coordinates:{x:60,y:30},icon:'🍺',color:'from-amber-400 to-orange-500',rating:4.6,checkedIn:[]}
+      ];
+
+      const [checkedInVenue, setCheckedInVenue] = useState(null);
+      const [isLocationPublic, setIsLocationPublic] = useState(true);
+
+      return (
+        <div className="space-y-6">
+          <div className="bg-white rounded-3xl shadow-lg p-6 flex items-center justify-between">
+            <div className="flex items-center gap-3"><span className="text-2xl">{isLocationPublic? '👁️':'🚫'}</span><div><h3 className="font-bold">Location Visibility</h3><p className="text-sm text-gray-600">{isLocationPublic? 'Public':'Private'}</p></div></div>
+            <button onClick={()=>setIsLocationPublic(s=>!s)} className={`w-14 h-8 rounded-full ${isLocationPublic? 'bg-green-400':'bg-gray-300'}`}><div className={`w-6 h-6 bg-white rounded-full m-1`}></div></button>
+          </div>
+
+          <div className="bg-white rounded-3xl shadow-xl overflow-hidden">
+            <div className="p-6 bg-gradient-to-r from-blue-500 to-purple-500 text-white"><h2 className="text-2xl font-bold">Venues Near You</h2><p className="text-sm opacity-90">Dallas, TX • {venues.length} venues</p></div>
+
+            <div className="relative bg-gradient-to-br from-blue-50 to-purple-50 h-64">
+              {venues.map(v=> (
+                <button key={v.id} onClick={()=>setSelectedVenue(v.id)} className="absolute transform -translate-x-1/2 -translate-y-1/2" style={{left:`${v.coordinates.x}%`, top:`${v.coordinates.y}%`}}>
+                  <div className={`w-14 h-14 bg-gradient-to-br ${v.color} rounded-2xl flex items-center justify-center text-2xl border-4 border-white`}>{v.icon}</div>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function ProfileView({profile}){
+      return (
+        <div className="max-w-4xl mx-auto">
+          <div className="bg-white rounded-3xl shadow-xl overflow-hidden">
+            <div className="h-40 bg-gradient-to-r from-purple-500 to-pink-500"></div>
+            <div className="px-8 pb-8 -mt-20">
+              <div className="flex items-start gap-6 mb-6">
+                <div className="w-32 h-32 bg-white rounded-3xl flex items-center justify-center text-6xl shadow-2xl border-4 border-white">{profile.photo}</div>
+                <div className="mt-6">
+                  <h1 className="text-3xl font-bold">{profile.name}, {profile.age}</h1>
+                  <div className="text-sm text-gray-600 mt-2">{profile.currentCity} • From {profile.hometown}</div>
+                </div>
+              </div>
+              <p className="text-gray-600">{profile.bio}</p>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function App(){
+      const [activeTab,setActiveTab] = useState('events');
+      const [selectedType,setSelectedType] = useState('all');
+      const [searchQuery,setSearchQuery] = useState('');
+
+      const currentUserProfile = {name:'Alex Johnson',age:28,hometown:'Austin, TX',currentCity:'Dallas, TX',bio:'Coffee enthusiast and foodie.',photo:'👤'};
+
+      const filteredEvents = sampleEvents.filter(e=> (selectedType==='all'||e.type===selectedType) && (e.title.toLowerCase().includes(searchQuery.toLowerCase())|| e.location.toLowerCase().includes(searchQuery.toLowerCase())));
+      const filteredChats = groupChats.filter(c=> c.name.toLowerCase().includes(searchQuery.toLowerCase()) || c.description.toLowerCase().includes(searchQuery.toLowerCase()));
+
+      return (
+        <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-orange-50">
+          <header className="bg-white/80 backdrop-blur-lg shadow-lg sticky top-0 z-20 border-b border-gray-100">
+            <div className="max-w-7xl mx-auto px-6 py-5 flex items-center justify-between">
+              <div className="flex items-center gap-3"><div className="w-12 h-12 bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center text-white">💬</div><h1 className="text-3xl font-black">SmallTalk</h1></div>
+              <button className="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-4 py-2 rounded-2xl">Create</button>
+            </div>
+          </header>
+
+          <main className="max-w-7xl mx-auto px-6 py-8 pb-24">
+            <div className="mb-6 flex items-center justify-between">
+              <div>
+                <h2 className="text-2xl font-black text-gray-800">{selectedType==='all'?'All Events':'Events' } <span className="text-purple-500 ml-2">({filteredEvents.length})</span></h2>
+                <p className="text-gray-600">Discover and join local meetups</p>
+              </div>
+
+              <div className="flex items-center gap-3">
+                <input type="text" placeholder="Search events, chats..." value={searchQuery} onChange={e=>setSearchQuery(e.target.value)} className="px-4 py-2 border rounded-2xl" />
+                <select value={selectedType} onChange={e=>setSelectedType(e.target.value)} className="px-3 py-2 border rounded-2xl">
+                  <option value="all">All</option>
+                  <option value="dinner">Dinner</option>
+                  <option value="happy-hour">Happy Hour</option>
+                  <option value="coffee">Coffee</option>
+                </select>
+              </div>
+            </div>
+
+            {activeTab==='events' ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {filteredEvents.map(ev=> <EventCard key={ev.id} event={ev} />)}
+              </div>
+            ) : activeTab==='chats' ? (
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">{filteredChats.map(c=> <ChatCard key={c.id} chat={c} />)}</div>
+            ) : activeTab==='messages' ? (
+              <MessagesView onBack={()=>setActiveTab('messages')} />
+            ) : activeTab==='map' ? (
+              <MapView />
+            ) : (
+              <ProfileView profile={currentUserProfile} />
+            )}
+
+          </main>
+
+          <div className="fixed bottom-6 left-0 right-0 pointer-events-none">
+            <div className="max-w-7xl mx-auto px-6 pointer-events-auto">
+              <div className="flex justify-around md:justify-start md:gap-8 py-3">
+                {[
+                  {id:'events',label:'Events',emoji:'📅'},
+                  {id:'map',label:'Map',emoji:'🗺️'},
+                  {id:'chats',label:'Chats',emoji:'💬'},
+                  {id:'messages',label:'Messages',emoji:'✉️'},
+                  {id:'profile',label:'Profile',emoji:'👤'}
+                ].map(tab=> (
+                  <button key={tab.id} onClick={()=>setActiveTab(tab.id)} className={`relative flex flex-col items-center gap-1 py-3 px-4 rounded-2xl ${activeTab===tab.id? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white':'bg-white text-gray-600 shadow-md'}`}>
+                    <div className="text-xl">{tab.emoji}</div>
+                    <span className="text-xs font-bold">{tab.label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
       );
     }
 
     const root = ReactDOM.createRoot(document.getElementById('root'));
-    root.render(React.createElement(App));
-
-    // End of placeholder app.
+    root.render(<App />);
   </script>
+
 </body>
 </html>
